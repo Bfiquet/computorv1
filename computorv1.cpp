@@ -1,31 +1,16 @@
 #include "computorv1.hpp"
 
-double calculate_discriminant(int a, int b, int c)
+Equation::Equation()
 {
+	_a = 0;
+	_b = 0;
+	_c = 0;
+	_degree = 0;
+	_discriminant = 0;
+	_equal_index = 0;
 }
 
-int main(int argc, char **argv)
+Equation::~Equation()
 {
-	if (argc < 2)
-	{
-		std::string input;
-		while (1)
-		{
-			std::cout << "Type ADD or SEARCH or EXIT" << std::endl;
-			std::getline(std::cin ,input);
-			if (std::cin.eof())
-			{
-		        std::cout << "Bye :)" << std::endl;
-				break;
-			}
-		}
-	}
-	else if (argc > 2)
-	{
-		std::cout << "usage : ./computor <equation>" << std::endl;
-		return;
-	}
-
 	
-
 }

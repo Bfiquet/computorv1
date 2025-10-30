@@ -5,7 +5,7 @@ CFLAGS = -Wall -Wextra -Werror -g -std=c++98
 
 OBJDIR = obj
 
-SRCS = main.cpp
+SRCS = computorv1.cpp main.cpp
 OBJS = $(SRCS:%.cpp=$(OBJDIR)/%.o)
 
 all: $(NAME)
