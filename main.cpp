@@ -25,13 +25,11 @@ void print_fraction(int num, int den)
     int div = gcd(num, den);
     num /= div;
     den /= div;
-
     if (den < 0)
 	{
         num = -num;
         den = -den;
     }
-
     if (den == 1)
         std::cout << num;
     else
@@ -42,7 +40,6 @@ int getSqrt(int n)
 {
     if (n < 0)
         return -1;
-
     if (n == 0 || n == 1)
         return n;
     int i = 1;
@@ -54,7 +51,7 @@ int getSqrt(int n)
 	}
 	return -1;
 }
-
+//"X2-5X+6=0" 
 void Equation::calculate_solution()
 {
 	if (_degree == 2)
@@ -69,29 +66,47 @@ void Equation::calculate_solution()
 		else if (_discriminant > 0)
 		{
 			std::cout << "discriminant is strictly greater than 0, the two solution are : \n";
-			int sqrt = getSqrt(_discriminant);
-			std::cout << "SQRT : " << sqrt << std::endl;
-			double solution = (-_b - sqrt) / (2 * _a);
-			std::cout << _a << std::endl << _b << std::endl << _discriminant << std::endl;
-
-			std::cout << solution << std::endl;
-			solution = (-_b + sqrt) / (2 * _a);
-			std::cout << solution << std::endl;
+			double sqrt = getSqrt(_discriminant);
+			double sol1 = (-_b - sqrt) / (2.0 * _a);
+            double sol2 = (-_b + sqrt) / (2.0 * _a);
+			if (sol1 == (int)sol1)
+				std::cout << sol1 << std::endl;
+			else
+				std::cout << "(" << -_b << " - √" << _discriminant << ") / " << (2.0 * _a) << std::endl; // fonction irrecductible a creer
+			if (sol2 == (int)sol2)
+				std::cout << sol2 << std::endl;
+			else
+				std::cout << "(" << -_b << " + √" << _discriminant << ") / " << (2.0 * _a) << std::endl;
 		}
 		else
 		{
 			std::cout << "discriminant is strictly negative, the two complex solutions are: " << std::endl;
-			double b = _b * -1;
-			double a = _a * 2;
 			int sqrt = getSqrt(_discriminant *- 1);
-			std::cout << b << "/" << a << " + " << sqrt << "i/" << a << std::endl;
-			std::cout << b << "/" << a << " - " << sqrt << "i/" << a << std::endl;
+			if (sqrt != -1)
+			{
+				std::cout << "(" << -_b << "+" << sqrt << ") / " << (2.0 * _a) << "\n";
+                std::cout << "(" << -_b << "-" << sqrt << ") / " << (2.0 * _a) << std::endl;
+			}
+			else
+			{
+				std::cout << "(" << -_b << " - i√" << _discriminant << ") / " << (2.0 * _a) << "\n";
+                std::cout << "(" << -_b << " + i√" << _discriminant << ") / " << (2.0 * _a) << std::endl;
+			}
 		}
 	}
 	else if (_degree == 1)
 	{
 		double solution = -1 * _c / _b;
-		std::cout << "The solution is:\n" << solution << std::endl;
+		std::cout << "The solution is:\n";
+		if (solution == -0)
+			solution = 0;
+		if (solution == (int)solution)
+			std::cout << solution << std::endl;
+		else 
+		{
+			print_fraction(-1 * _c, _b);
+			std::cout << std::endl;
+		}
 	}
 	else
 	{
@@ -100,10 +115,10 @@ void Equation::calculate_solution()
 		else
 			std::cout << "Every number is solution of the equation" << std::endl;
 	}
-
 }
 
-bool isoperator(char c) {
+bool isoperator(char c)
+{
     return (c == '+' || c == '-' || c == '*' || c == '/');
 }
 
@@ -149,14 +164,25 @@ void Equation::getValues(std::string equation)
 	int mult = 1;
 	double value = 0;
 	bool negative = false;
+	bool minus = false;
 	while (i < equation.length())
 	{
 		expo = -1;
-		if (equation[i] == '-' || equation[i] == '=')
-			negative = !negative;
+		int tmp_value = 1;
 		if (isdigit(equation[i]) && (i <= equation.length() - 1 &&  equation[i + 1] != 'X'))
 		{
 			std::string str = equation.substr(i);
+			if (getNextopt(str) == '*')
+			{
+				while (isdigit(equation[i]))
+				{
+					tmp_value = 0;
+					tmp_value = tmp_value * 10 + equation[i] - '0';
+					i++;
+				}
+				i++;
+			}
+			str = equation.substr(i);
 			if (getNextopt(str) == '+' || getNextopt(str) == '-' || getNextopt(str) == '=' || isnumber(equation.substr(i)))
 			{
 				expo = 0;
@@ -169,11 +195,14 @@ void Equation::getValues(std::string equation)
 				if (negative)
 		        	value = -value;
 			}
+			i++;
 		}
-		else if (equation[i] == 'X')
+		else if (equation[i + 1] == 'X')
+			i++;
+		if (equation[i] == 'X')
 		{
 		    value = 0;
-			if (i > 1 && ((isoperator(equation[i - 1]) || equation[i - 1] == '=' || equation[i - 1] == '^') && (isoperator(equation[i + 1]) || equation[i + 1] == '=' || equation[i + 1] == '^')))
+			if (i >= 1 && ((isoperator(equation[i - 1]) || equation[i - 1] == '=') && (isoperator(equation[i + 1]) || equation[i + 1] == '=' || equation[i + 1] == '^')))
 				value = 1;
 			else if (i == 0 && (isoperator(equation[i + 1]) || equation[i + 1] == '=' || equation[i + 1] == '^'))
 				value = 1;
@@ -204,24 +233,42 @@ void Equation::getValues(std::string equation)
 		    }
 		    expo = 1;
 		    if (i + 1 < equation.length() && equation[i + 1] == '^')
+			{
 		        expo = equation[i + 2] - '0';
+				i += 2;
+			}
 		    if (negative)
 		        value = -value;
 		}
-		if (expo > _degree)
-			_degree = expo;
+		if (minus)
+		{
+			minus = false;
+			value *= -1; 
+		}
 		switch (expo)
 		{
-            case 0: _c += value; break;
-            case 1: _b += value; break;
-            case 2: _a += value; break;
-        }
+			default: if (expo > _degree) _degree = expo; break;
+    	    case 0: _c += value * tmp_value; break;
+    	    case 1: _b += value * tmp_value; break;
+    	    case 2: _a += value * tmp_value; break;
+    	}
+		if (equation[i] == '=')
+			negative = !negative;
+		if (equation[i] == '-')
+			minus = true;
 		i++;
+	}
+	if (_degree < 3)
+	{
+		if (_a)
+			_degree = 2;
+		else if (_b)
+			_degree = 1;
+		else
+			_degree = 0;
 	}
 	std::cout << "A : " << _a << "\nB : " << _b << "\nC : " << _c << std::endl;
 }
-
-//23+1/2X*-2+42X^2
 
 void Equation::print_reduced_form()
 {
@@ -252,16 +299,34 @@ void Equation::print_reduced_form()
 int Equation::check_equation(std::string equation)
 {
 	int count = 0;
-	for (int i = 0; equation[i]; i++)
+	for (size_t i = 0; i < equation.length(); i++)
 	{
-		if(!isalnum(equation[i]) && (!isoperator(equation[i]) && equation[i] != '^' && equation[i] != '='))
-			return (0);
-		if (isalpha(equation[i]) && equation[i] != 'X')
-			return (0);
-		if (equation[i] == '=')
+		if (equation[i] == '^')
 		{
-			count++;
-			_equal_index = i;
+			if (i == 0 || i == equation.length() - 1)
+				return (0);
+			if (equation[i - 1] != 'X' || !isdigit(equation[i + 1]))
+				return (0);
+			i += 2;
+			if (i < equation.length() && (!isoperator(equation[i]) && equation[i] != '='))
+				return (0);
+		}
+		if (i < equation.length())
+		{			
+			if(!isalnum(equation[i]) && (!isoperator(equation[i]) && equation[i] != '^' && equation[i] != '='))
+				return (0);
+			if (isalpha(equation[i]) && equation[i] != 'X')
+				return (0);
+			if (equation[i] == 'X')
+			{
+				if (i < equation.length() - 1 && (equation[i + 1] != '^' && (!isoperator(equation[i + 1]) && equation[i + 1] != '=')))
+					return 0;
+			}
+			if (equation[i] == '=')
+			{
+				count++;
+				_equal_index = i;
+			}
 		}
 	}
 	if (count != 1)
@@ -353,12 +418,12 @@ int main(int argc, char **argv)
 	Equation eq;
 	std::string equation = argv[1];
 	equation = remove_spaces(equation);
-	equation = simplify_operators(equation);
 	if (!eq.check_equation(equation))
 	{
 		std::cout << "equation isn't valid" << std::endl;
 		return (0);
 	}
+	equation = simplify_operators(equation);
 	eq.getValues(equation);
 	eq.print_reduced_form();
 	if (eq._degree <= 2)
