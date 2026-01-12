@@ -202,7 +202,7 @@ void Equation::getValues(std::string equation)
 		if (equation[i] == 'X')
 		{
 		    value = 0;
-			if (i >= 1 && ((isoperator(equation[i - 1]) || equation[i - 1] == '=') && (isoperator(equation[i + 1]) || equation[i + 1] == '=' || equation[i + 1] == '^')))
+			if (i >= 1 && ((isoperator(equation[i - 1]) || equation[i - 1] == '=')))
 				value = 1;
 			else if (i == 0 && (isoperator(equation[i + 1]) || equation[i + 1] == '=' || equation[i + 1] == '^'))
 				value = 1;
