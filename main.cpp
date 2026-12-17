@@ -20,38 +20,80 @@ int gcd(int a, int b)
     return gcd(b, a % b);
 }
 
-void print_fraction(int num, int den)
+void print_fraction(int num, int den, int complex)
 {
-    int div = gcd(num, den);
-    num /= div;
-    den /= div;
+    if (den == 0)
+    {
+        std::cerr << "Error: division by zero" << std::endl;
+        return;
+    }
+    int div = gcd(std::abs(num), std::abs(den));
+    if (div != 0)
+    {
+        num /= div;
+        den /= div;
+    }
     if (den < 0)
-	{
+    {
         num = -num;
         den = -den;
     }
-    if (den == 1)
-        std::cout << num;
+    if (!complex)
+    {
+        if (den == 1)
+            std::cout << num;
+        else
+            std::cout << num << "/" << den;
+        return;
+    }
+    if (num == 0)
+        return;
+    if (num == 1)
+        std::cout << "i";
+    else if (num == -1)
+        std::cout << "-i";
+    else if (den == 1)
+        std::cout << num << "i";
     else
-        std::cout << num << "/" << den;
+        std::cout << num << "i/" << den;
 }
 
-int getSqrt(int n)
+SimplifiedSqrt getSqrt(int n)
 {
-    if (n < 0)
-        return -1;
-    if (n == 0 || n == 1)
-        return n;
-    int i = 1;
-	while (i <= n / 2)
+    SimplifiedSqrt result;
+    result.coefficient = 1;
+    result.radicand = 1;
+
+	if (n == 0)
 	{
-		if ((long long)i * i == n)
-			return i;
-		i++;
+	    result.coefficient = 0;
+	    result.radicand = 1;
+	    return result;
 	}
-	return -1;
+	if (n < 0)
+	{
+		result.coefficient = -1;
+	    return result;
+	}
+    int divisor = 2;
+    while (n > 1)
+    {
+        int count = 0;
+        while (n % divisor == 0)
+        {
+            n /= divisor;
+            count++;
+        }
+        for (int i = 0; i < count / 2; i++)
+            result.coefficient *= divisor;
+        if (count % 2 != 0)
+            result.radicand *= divisor;
+
+        divisor++;
+    }
+    return result;
 }
-//"X2-5X+6=0" 
+
 void Equation::calculate_solution()
 {
 	if (_degree == 2)
@@ -65,32 +107,56 @@ void Equation::calculate_solution()
 		}
 		else if (_discriminant > 0)
 		{
-			std::cout << "discriminant is strictly greater than 0, the two solution are : \n";
-			double sqrt = getSqrt(_discriminant);
-			double sol1 = (-_b - sqrt) / (2.0 * _a);
-            double sol2 = (-_b + sqrt) / (2.0 * _a);
-			if (sol1 == (int)sol1)
-				std::cout << sol1 << std::endl;
+			std::cout << "discriminant is strictly greater than 0, the two solutions are : \n";
+			SimplifiedSqrt sqrt = getSqrt(_discriminant);
+			if (sqrt.radicand == 1)
+			{
+				double sol1 = (-_b - sqrt.coefficient);
+            	double sol2 = (-_b + sqrt.coefficient);
+				print_fraction(sol1, (2.0 * _a), 0);
+				std:: cout << std::endl;
+                print_fraction(sol2, (2.0 * _a), 0);
+				std:: cout << std::endl;
+			}
 			else
-				std::cout << "(" << -_b << " - √" << _discriminant << ") / " << (2.0 * _a) << std::endl; // fonction irrecductible a creer
-			if (sol2 == (int)sol2)
-				std::cout << sol2 << std::endl;
-			else
-				std::cout << "(" << -_b << " + √" << _discriminant << ") / " << (2.0 * _a) << std::endl;
+			{
+				if (_b != 0)
+				{
+					std::cout << "(" << -_b << " - " << sqrt.coefficient << "√" << sqrt.radicand << ") / " << (2.0 * _a) << "\n";
+					std::cout << "(" << -_b << " + " << sqrt.coefficient << "√" << sqrt.radicand << ") / " << (2.0 * _a) << std::endl;
+				}
+				else
+				{
+					std::cout << sqrt.coefficient << "√" << sqrt.radicand << " / " << (2.0 * _a) << "\n";
+					std::cout << "- " << sqrt.coefficient << "√" << sqrt.radicand << " / " << (2.0 * _a) << std::endl;
+				}
+			}
 		}
 		else
 		{
 			std::cout << "discriminant is strictly negative, the two complex solutions are: " << std::endl;
-			int sqrt = getSqrt(_discriminant *- 1);
-			if (sqrt != -1)
+			SimplifiedSqrt sqrt = getSqrt(-1 * _discriminant);
+			if (sqrt.radicand == 1)
 			{
-				std::cout << "(" << -_b << "+" << sqrt << ") / " << (2.0 * _a) << "\n";
-                std::cout << "(" << -_b << "-" << sqrt << ") / " << (2.0 * _a) << std::endl;
+				double sol1 = (-_b - sqrt.coefficient);
+            	double sol2 = (-_b + sqrt.coefficient);
+				print_fraction(sol1, (2.0 * _a), 1);
+				std:: cout << std::endl;
+                print_fraction(sol2, (2.0 * _a), 1);
+				std:: cout << std::endl;
 			}
 			else
 			{
-				std::cout << "(" << -_b << " - i√" << _discriminant << ") / " << (2.0 * _a) << "\n";
-                std::cout << "(" << -_b << " + i√" << _discriminant << ") / " << (2.0 * _a) << std::endl;
+				if (sqrt.coefficient != 1)
+				{
+					std::cout << "(" << -_b << " - " << sqrt.coefficient << "i√" << sqrt.radicand << ") / " << (2.0 * _a) << "\n";
+					std::cout << "(" << -_b << " + " << sqrt.coefficient << "i√" << sqrt.radicand << ") / " << (2.0 * _a) << std::endl;
+				}
+				else
+				{
+					std::cout << "(" << -_b << " - " << "i√" << sqrt.radicand << ") / " << (2.0 * _a) << "\n";
+					std::cout << "(" << -_b << " + " << "i√" << sqrt.radicand << ") / " << (2.0 * _a) << std::endl;
+				}
 			}
 		}
 	}
@@ -104,7 +170,7 @@ void Equation::calculate_solution()
 			std::cout << solution << std::endl;
 		else 
 		{
-			print_fraction(-1 * _c, _b);
+			print_fraction(-1 * _c, _b, 0);
 			std::cout << std::endl;
 		}
 	}
@@ -201,6 +267,8 @@ void Equation::getValues(std::string equation)
 			i++;
 		if (equation[i] == 'X')
 		{
+			if (i >= 1 && equation[i - 1] == '-')
+				minus = !minus;
 		    value = 0;
 			if (i >= 1 && ((isoperator(equation[i - 1]) || equation[i - 1] == '=')))
 				value = 1;
@@ -295,7 +363,6 @@ void Equation::print_reduced_form()
 		std::cout << "The polynomial degree is strictly greater than 2, I can't solve." << std::endl;
 }
 
-
 int Equation::check_equation(std::string equation)
 {
 	int count = 0;
@@ -317,6 +384,8 @@ int Equation::check_equation(std::string equation)
 				return (0);
 			if (isalpha(equation[i]) && equation[i] != 'X')
 				return (0);
+			if (isoperator(equation[i]) && ((i == 0 && equation[i] != '-') || (i == equation.length()-1 || equation[i + 1] == '=')))
+				return (0);
 			if (equation[i] == 'X')
 			{
 				if (i < equation.length() - 1 && (equation[i + 1] != '^' && (!isoperator(equation[i + 1]) && equation[i + 1] != '=')))
@@ -324,6 +393,8 @@ int Equation::check_equation(std::string equation)
 			}
 			if (equation[i] == '=')
 			{
+				if (i == equation.length() - 1)
+					return (0);
 				count++;
 				_equal_index = i;
 			}
@@ -420,7 +491,7 @@ int main(int argc, char **argv)
 	equation = remove_spaces(equation);
 	if (!eq.check_equation(equation))
 	{
-		std::cout << "equation isn't valid" << std::endl;
+		std::cout << "Invalid equation " << std::endl;
 		return (0);
 	}
 	equation = simplify_operators(equation);

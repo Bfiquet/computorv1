@@ -4,6 +4,12 @@
 #include <cstdlib>
 #include <sstream>
 
+struct SimplifiedSqrt
+{
+    int coefficient;
+    int radicand;
+};
+
 class Equation
 {
 	public:
@@ -23,5 +29,13 @@ class Equation
 		void calculate_solution();
 		double calculate_discriminant();
 };
+
+template<typename K>
+K abs(K number)
+{
+	if (number < 0)
+		return number * -1;
+	return number;
+}
 
 // 1*X^2+9+6/4*X+9
