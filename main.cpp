@@ -27,7 +27,7 @@ void print_fraction(int num, int den, int complex)
         std::cerr << "Error: division by zero" << std::endl;
         return;
     }
-    int div = gcd(std::abs(num), std::abs(den));
+    int div = gcd(abs(num), abs(den));
     if (div != 0)
     {
         num /= div;
@@ -94,6 +94,16 @@ SimplifiedSqrt getSqrt(int n)
     return result;
 }
 
+void print_coeffinary(int value)
+{
+    if (value == 1)
+        std::cout << "i";
+    else if (value == -1)
+        std::cout << "-i";
+    else
+        std::cout << value << "i";
+}
+
 void Equation::calculate_solution()
 {
 	if (_degree == 2)
@@ -138,12 +148,41 @@ void Equation::calculate_solution()
 			SimplifiedSqrt sqrt = getSqrt(-1 * _discriminant);
 			if (sqrt.radicand == 1)
 			{
-				double sol1 = (-_b - sqrt.coefficient);
-            	double sol2 = (-_b + sqrt.coefficient);
-				print_fraction(sol1, (2.0 * _a), 1);
-				std:: cout << std::endl;
-                print_fraction(sol2, (2.0 * _a), 1);
-				std:: cout << std::endl;
+			    double divisor = gcd(gcd(abs(_b), sqrt.coefficient), abs(2 * _a));
+				double num = -_b;
+				double coeff = sqrt.coefficient;
+				double den = (2 * _a);
+				if (divisor != 0)
+				{
+					num /= divisor;
+					coeff /= divisor;
+					den /= divisor;
+				}
+				if (den < 0)
+				{
+					num *= -1;
+					coeff *= -1;
+					den *= -1;
+				}
+				for (int i = 0; i < 2; i++)
+    			{
+    			    int current_coeff = (i == 0) ? -coeff : coeff;
+    			    if (num != 0)
+    			        std::cout << num;
+    			    if (current_coeff > 0 && num != 0)
+    			        std::cout << " + ";
+    			    else if (current_coeff < 0 && num != 0)
+    			        std::cout << " - ";
+    			    if (num == 0 && current_coeff < 0)
+    			        std::cout << "-";
+    			    int abs_coeff = abs(current_coeff);
+    			    if (abs_coeff != 1)
+    			        std::cout << abs_coeff;
+    			    std::cout << "i";
+					if (den != 1)
+						std::cout << " / " << den;
+					std::cout << std::endl;
+				}
 			}
 			else
 			{
